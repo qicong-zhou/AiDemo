@@ -102,9 +102,11 @@ async function loadMemos() {
     const res = await fetch('/memos')
     if (!res.ok) throw new Error(`后端返回 ${res.status}`)
 
-    const list = await res.json()
+    const body = await res.json()
+    if (body.code !== 200) throw new Error(body.message || '加载失败')
+
     // 按创建时间倒序：新的在上面（后端排序不可靠，前端补一道）
-    memos.value = list.sort((a, b) => new Date(b.createTime) - new Date(a.createTime))
+    memos.value = body.data.sort((a, b) => new Date(b.createTime) - new Date(a.createTime))
   } catch (e) {
     error.value = '加载失败：' + e.message
   } finally {

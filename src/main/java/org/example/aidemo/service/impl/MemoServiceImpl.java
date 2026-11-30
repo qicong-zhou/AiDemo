@@ -28,14 +28,14 @@ public class MemoServiceImpl implements MemoService {
     }
 
     @Override
-    public void add(Memo memo) throws Exception {
+    public void add(Memo memo) {
         String autoTag = aiUtils.aiGetTag(memo.getTitle(),memo.getContent());
         memo.setTag(autoTag);
         memoMapper.insertOne(memo);
     }
 
     @Override
-    public void update(Integer id,Memo memo) throws Exception{
+    public void update(Integer id,Memo memo){
         memo.setId(id);
         String autoTag = aiUtils.aiGetTag(memo.getTitle(),memo.getContent());
         memo.setTag(autoTag);
@@ -59,7 +59,17 @@ public class MemoServiceImpl implements MemoService {
 
     @Override
     public List<Memo> findByPage(Integer page, Integer size) {
+        if (page == null || page < 1) {
+            page = 1;
+        }
+        if (size == null || size < 1) {
+            size = 20;
+        }
+        if (size > 100) {
+            size = 100;
+        }
+
         int offset = (page - 1) * size;
-        return memoMapper.findByPage(offset,size);
+        return memoMapper.findByPage(offset, size);
     }
 }
