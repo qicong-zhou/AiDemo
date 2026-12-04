@@ -12,6 +12,7 @@ public class Memo {
     @Size(max = 100, message = "标题不能超过 100 字")
     private String title;
 
+    @Size(max = 2000, message = "内容不能超过 2000 字")
     private String content;
     private String tag;
     private LocalDateTime create_time;

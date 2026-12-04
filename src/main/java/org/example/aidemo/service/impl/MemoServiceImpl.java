@@ -41,9 +41,19 @@ public class MemoServiceImpl implements MemoService {
 
     @Override
     public void update(Integer id,Memo memo){
+        Memo old = memoMapper.findOne(id);
+        if (old == null) {
+            throw new MemoNotFoundException("备忘录不存在：" + id);
+        }
+
         memo.setId(id);
         String autoTag = aiUtils.aiGetTag(memo.getTitle(),memo.getContent());
-        memo.setTag(autoTag);
+        if (autoTag == null || autoTag.isBlank()) {
+            memo.setTag(old.getTag());
+        } else {
+            memo.setTag(autoTag);
+        }
+
         int rows = memoMapper.updateOne(memo);
         if (rows == 0) {
             throw new MemoNotFoundException("备忘录不存在：" + id);
