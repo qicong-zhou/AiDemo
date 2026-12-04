@@ -1,5 +1,6 @@
 package org.example.aidemo.service.impl;
 
+import org.example.aidemo.common.MemoNotFoundException;
 import org.example.aidemo.entity.Memo;
 import org.example.aidemo.entity.TagCount;
 import org.example.aidemo.mapper.MemoMapper;
@@ -24,7 +25,11 @@ public class MemoServiceImpl implements MemoService {
 
     @Override
     public Memo getOne(Integer id) {
-        return memoMapper.findOne(id);
+        Memo memo = memoMapper.findOne(id);
+        if (memo == null) {
+            throw new MemoNotFoundException("备忘录不存在：" + id);
+        }
+        return memo;
     }
 
     @Override
@@ -39,12 +44,18 @@ public class MemoServiceImpl implements MemoService {
         memo.setId(id);
         String autoTag = aiUtils.aiGetTag(memo.getTitle(),memo.getContent());
         memo.setTag(autoTag);
-        memoMapper.updateOne(memo);
+        int rows = memoMapper.updateOne(memo);
+        if (rows == 0) {
+            throw new MemoNotFoundException("备忘录不存在：" + id);
+        }
     }
 
     @Override
     public void delete(Integer id) {
-        memoMapper.deleteOne(id);
+        int rows = memoMapper.deleteOne(id);
+        if (rows == 0) {
+            throw new MemoNotFoundException("备忘录不存在：" + id);
+        }
     }
 
     @Override

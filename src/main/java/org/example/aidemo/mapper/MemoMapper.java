@@ -19,10 +19,10 @@ public interface MemoMapper {
     void insertOne(Memo memo);
 
     @Update("UPDATE memo SET title = #{title},content = #{content},tag = #{tag} WHERE id = #{id}")
-    void updateOne(Memo memo);
+    int updateOne(Memo memo);
 
     @Delete("DELETE FROM memo WHERE id = #{id}")
-    void deleteOne(Integer id);
+    int deleteOne(Integer id);
 
     @Select("SELECT * FROM memo WHERE title LIKE CONCAT('%',#{keyword},'%') OR content LIKE CONCAT('%',#{keyword},'%') OR tag LIKE CONCAT('%',#{keyword},'%')")
     List<Memo>findByTag(@Param("keyword") String keyword);
