@@ -3,6 +3,7 @@ package org.example.aidemo.common;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -16,6 +17,14 @@ public class GlobalExceptionHandler {
     public ApiResponse<Void> handleNotFound(MemoNotFoundException e)
     {
         return ApiResponse.error(404,e.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiResponse<Void> handleValidation(MethodArgumentNotValidException e)
+    {
+        String message = e.getBindingResult().getFieldErrors().get(0).getDefaultMessage();
+        return ApiResponse.error(400, message);
     }
 
     @ExceptionHandler(Exception.class)

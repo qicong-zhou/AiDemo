@@ -3,7 +3,7 @@ POST http://localhost:8080/memos
 Content-Type: application/json
 
 {
-  "title": "测试独立开发",
+  "title": " ",
   "content": "我的后端终于跑通了",
   "tag": "后端"
 }

@@ -4,6 +4,7 @@ import org.example.aidemo.common.ApiResponse;
 import org.example.aidemo.entity.Memo;
 import org.example.aidemo.entity.TagCount;
 import org.example.aidemo.service.MemoService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,13 +28,13 @@ public class MemoController {
     }
 
     @PostMapping
-    public ApiResponse<Void> add(@RequestBody Memo memo) {
+    public ApiResponse<Void> add(@Valid @RequestBody Memo memo) {
         memoService.add(memo);
         return ApiResponse.ok();
     }
 
     @PutMapping("/{id}")
-    public ApiResponse<Void> update(@PathVariable Integer id, @RequestBody Memo memo) {
+    public ApiResponse<Void> update(@PathVariable Integer id, @Valid @RequestBody Memo memo) {
         memoService.update(id, memo);
         return ApiResponse.ok();
     }

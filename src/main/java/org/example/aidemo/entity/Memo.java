@@ -1,10 +1,17 @@
 package org.example.aidemo.entity;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 import java.time.LocalDateTime;
 
 public class Memo {
     private Integer id;
+
+    @NotBlank(message = "标题不能为空")
+    @Size(max = 100, message = "标题不能超过 100 字")
     private String title;
+
     private String content;
     private String tag;
     private LocalDateTime create_time;
