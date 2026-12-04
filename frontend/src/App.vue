@@ -159,7 +159,10 @@ async function save() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     })
-    if (!res.ok) throw new Error(`后端返回 ${res.status}`)
+    const result = await res.json().catch(() => null)
+    if (!res.ok || !result || result.code !== 200) {
+      throw new Error((result && result.message) || `后端返回 ${res.status}`)
+    }
 
     await loadMemos()
     selectedId.value = null
@@ -178,7 +181,10 @@ async function remove() {
   error.value = ''
   try {
     const res = await fetch(`/memos/${selectedId.value}`, { method: 'DELETE' })
-    if (!res.ok) throw new Error(`后端返回 ${res.status}`)
+    const result = await res.json().catch(() => null)
+    if (!res.ok || !result || result.code !== 200) {
+      throw new Error((result && result.message) || `后端返回 ${res.status}`)
+    }
 
     selectedId.value = null
     viewing.value = 'empty'
@@ -268,9 +274,10 @@ async function remove() {
       </article>
 
       <div v-else-if="viewing === 'editor'" class="editor">
-        <input v-model="draft.title" placeholder="标题" class="title-input" />
+        <input v-model="draft.title" placeholder="标题" class="title-input" maxlength="100" />
         <textarea
           v-model="draft.content"
+          maxlength="2000"
           placeholder="写点什么…（Ctrl + Enter 保存，Esc 取消）"
           @keydown.ctrl.enter="save"
           @keydown.esc="cancelEdit"
