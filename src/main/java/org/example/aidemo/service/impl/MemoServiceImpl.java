@@ -105,7 +105,7 @@ public class MemoServiceImpl implements MemoService {
             @Override
             public int compare(TagCount a,TagCount b)
             {
-                return a.getCount() - b.getCount();
+                return Integer.compare(b.getCount(), a.getCount());
             }
 
         });

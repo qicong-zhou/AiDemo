@@ -50,7 +50,11 @@ public class AiUtils {
 
         try {
             HttpClient client = HttpClient.newHttpClient();
-            String prompt = "请阅读备忘录，提取不超过3个标签，用英文逗号隔开，禁止输出废话。示例：工作,生活,天气。内容：" + title + "，" + content;
+            String text = content;
+            if (text == null) {
+                text = "";
+            }
+            String prompt = "请阅读备忘录，提取不超过3个标签，用英文逗号隔开，禁止输出废话。示例：工作,生活,天气。内容：" + title + "，" + text;
             ObjectMapper mapper = new ObjectMapper();
             Map<String, String> message = Map.of(
                     "role", "user",
