@@ -9,7 +9,7 @@ import org.example.aidemo.utils.AiUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.util.*;
 
 @Service
 public class MemoServiceImpl implements MemoService {
@@ -70,12 +70,46 @@ public class MemoServiceImpl implements MemoService {
 
     @Override
     public List<Memo> searchByTag(String keyword) {
-        return memoMapper.findByTag(keyword);
+        if (keyword == null || keyword.isBlank()) {
+            return List.of();
+        }
+
+        String k = keyword.trim()
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
+
+        return memoMapper.findByTag(k);
     }
 
     @Override
     public List<TagCount> getCount() {
-        return memoMapper.countTags();
+        Map<String,Integer> counter = new HashMap<>();
+        for(String raw:memoMapper.countTags())
+        {
+            for(String s:raw.split(","))
+            {
+                String tag=s.trim();
+                if(!tag.isEmpty())
+                {
+                    counter.merge(tag,1,Integer::sum);
+                }
+            }
+        }
+        List<TagCount>result = new ArrayList<>();
+        for(Map.Entry<String,Integer>e:counter.entrySet())
+        {
+            result.add(new TagCount(e.getKey(),e.getValue()));
+        }
+        result.sort(new Comparator<TagCount>() {
+            @Override
+            public int compare(TagCount a,TagCount b)
+            {
+                return a.getCount() - b.getCount();
+            }
+
+        });
+        return result;
     }
 
     @Override
@@ -90,7 +124,10 @@ public class MemoServiceImpl implements MemoService {
             size = 100;
         }
 
-        int offset = (page - 1) * size;
-        return memoMapper.findByPage(offset, size);
+        long offset = (long) (page - 1) * size;
+        if (offset > Integer.MAX_VALUE) {
+            return List.of();
+        }
+        return memoMapper.findByPage((int) offset, size);
     }
 }

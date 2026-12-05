@@ -9,7 +9,7 @@ import java.util.List;
 @Mapper
 public interface MemoMapper {
 
-    @Select("SELECT * FROM memo ORDER BY id DESC")
+    @Select("SELECT * FROM memo ORDER BY create_time DESC, id DESC")
     List<Memo>findAll();
 
     @Select("SELECT * FROM memo WHERE id = #{id}")
@@ -27,9 +27,9 @@ public interface MemoMapper {
     @Select("SELECT * FROM memo WHERE title LIKE CONCAT('%',#{keyword},'%') OR content LIKE CONCAT('%',#{keyword},'%') OR tag LIKE CONCAT('%',#{keyword},'%')")
     List<Memo>findByTag(@Param("keyword") String keyword);
 
-    @Select("SELECT tag,COUNT(*) AS count FROM memo WHERE tag != '' AND tag IS NOT NULL GROUP BY tag")
-    List<TagCount>countTags();
+    @Select("SELECT tag FROM memo WHERE tag != '' AND tag IS NOT NULL")
+    List<String>countTags();
 
-    @Select("SELECT * FROM memo ORDER BY id DESC LIMIT #{offset},#{size}")
+    @Select("SELECT * FROM memo ORDER BY create_time DESC, id DESC LIMIT #{offset},#{size}")
     List<Memo>findByPage(@Param("offset")Integer offset,@Param("size")Integer size);
 }

@@ -4,6 +4,11 @@ public class TagCount {
     private String tag;
     private  Integer count;
 
+    public TagCount(String tag, Integer count) {
+        this.tag = tag;
+        this.count = count;
+    }
+
     public String getTag() {
         return tag;
     }

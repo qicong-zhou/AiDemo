@@ -1,5 +1,7 @@
 package org.example.aidemo.utils;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -17,6 +19,8 @@ import java.util.Set;
 
 @Component
 public class AiUtils {
+
+    private static final Logger log = LoggerFactory.getLogger(AiUtils.class);
 
     @Value("${deepseek.api.key}")
     private String key;
@@ -68,6 +72,9 @@ public class AiUtils {
             JsonNode root = mapper.readTree(response.body());
             String aiReply = root.get("choices").get(0).get("message").get("content").asString();
             return cleanTags(aiReply);
-        }catch(Exception e){return "";}
+        }catch(Exception e){
+            log.warn("AI 打标签失败，降级为空标签：{}", e.toString());
+            return "";
+        }
     }
 }
